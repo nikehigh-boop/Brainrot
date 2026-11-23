@@ -264,9 +264,11 @@ export function mount(canvas, opts = {}) {
     raycaster.setFromCamera(v, cam);
     const hit = raycaster.intersectObject(root, true)[0];
     if (!hit) return;
-    if (hit.object === brain || hit.object === dome) { react('spin'); react('wow'); }
-    else if (hit.object === visor || hit.object === helmet) { react('wave'); react('happy'); }
+    let part = 'body';
+    if (hit.object === brain || hit.object === dome) { react('spin'); react('wow'); part = 'brain'; }
+    else if (hit.object === visor || hit.object === helmet) { react('wave'); react('happy'); part = 'visor'; }
     else { react('hop'); react('happy'); }
+    if (opts.onTap) try { opts.onTap(part); } catch {}
   };
   if (!opts.capture) { addEventListener('pointermove', onMove, { passive: true }); canvas.addEventListener('pointerdown', onTap); }
 

@@ -1256,6 +1256,10 @@ details.rs-more{margin-top:14px}details.rs-more summary{cursor:pointer;font-weig
 .dexo-say .fnplay{pointer-events:auto;align-self:flex-start;margin-top:6px;min-height:40px;padding:8px 16px;font-size:14px;text-decoration:none}
 
 @media (max-width:420px){#livepill{font-size:0;gap:0;padding-inline:10px}#livepill>*:not(:first-child){display:none}}
+
+/* v9.5 · Dexo's voice */
+.dxvoice{position:absolute;top:12px;right:12px;z-index:3;display:inline-flex;align-items:center;gap:6px;padding:7px 12px;min-height:36px;border-radius:999px;border:1px solid var(--line);background:rgba(0,0,0,.55);color:var(--ink);font:700 12px var(--body);cursor:pointer;backdrop-filter:blur(6px)}
+.dxvoice[aria-pressed="true"]{border-color:color-mix(in srgb,var(--zap) 60%,transparent);color:var(--zap)}
 </style>
 
 <div id="splash" role="img" aria-label="Brainrot Dex is starting">
@@ -1381,7 +1385,7 @@ details.rs-more{margin-top:14px}details.rs-more summary{cursor:pointer;font-weig
   <section class="view" id="v-plan" hidden>
     <div class="vhead"><div><div class="eyebrow">Your next 24 hours</div><h1>Play Now</h1>
       <p class="lede">The best times to be online, ranked. It weighs every Admin Machine roll (event, boost and traits), each event wave's mutation, Chill Hour and Admin Abuse, plus the mutations you're still missing. Times are in your time zone.</p></div></div>
-    <div class="dexo" id="dexo"><canvas id="dexoc" aria-label="Dexo, the Brainrot Dex mascot. Tap him."></canvas>
+    <div class="dexo" id="dexo"><button class="dxvoice" id="dxvoice" type="button" aria-pressed="false" aria-label="Dexo's voice">🔇 <span>Voice off</span></button><canvas id="dexoc" aria-label="Dexo, the Brainrot Dex mascot. Tap him."></canvas>
       <div class="dexo-say" id="dexosay" aria-live="polite"><span class="eyebrow">Dexo says</span><b id="dexotxt">Checking the schedule…</b><small>Tap me</small><a class="btn primary fnplay" href="https://play.fn.gg/island/3225-0366-8885" target="_blank" rel="noopener" data-fn>▶ Open Fortnite</a></div></div>
     <div class="planbest" id="planbest"></div>
     <p class="planmiss" id="planmiss" hidden></p>
@@ -2684,7 +2688,7 @@ function dexoSay(b,now){const el=$('#dexotxt');if(!el)return;
 function gl(){try{const c=document.createElement('canvas');return !!(c.getContext('webgl2')||c.getContext('webgl'))}catch(e){return false}}
 async function initDexo(){if(DX||dxLoading)return;const box=$('#dexo'),cv=$('#dexoc');if(!box||!cv)return;
   if(!gl()){box.classList.add('still');box.insertAdjacentHTML('beforeend','<span class="dx-fallback" aria-hidden="true">🤖</span>');return}
-  dxLoading=true;try{const m=await import('/dexo.js?v=1');DX=m.mount(cv,{bg:'#0b0d09'});
+  dxLoading=true;try{const m=await import('/dexo.js?v=2');DX=m.mount(cv,{bg:'#0b0d09',onTap:p=>dxSay(p==='brain'?pick(['brain1','brain2']):p==='visor'?pick(['visor1','visor2']):pick(['tap1','tap2','tap3']),1)});
     const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
     if(reduce){setTimeout(()=>DX.stop(),900);box.classList.add('still')}
     else{DX.react('wave');DX.react('happy')}
@@ -2699,6 +2703,26 @@ document.addEventListener('click',e=>{const a=e.target.closest('#fnhdr,[data-fn]
   try{navigator.clipboard&&navigator.clipboard.writeText(code)}catch(x){}
   const ios=/iPhone|iPad|iPod/.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);
   toast(ios?`Island code ${code} copied. If Fortnite doesn't open, paste it in Discover.`:`Opening Fortnite… Island code ${code} copied too.`)});
+/* v9.5 · Dexo's voice (Higgsfield, voice "Benji"): off by default; one shared audio element so phones allow later lines */
+const DXV={on:false,au:null,last:0,said:{}};try{DXV.on=localStorage.getItem('bd.dexoVoice')==='1'}catch(e){}
+const pick=a=>a[Math.floor(Math.random()*a.length)];
+function dxPaint(){const b=$('#dxvoice');if(!b)return;b.setAttribute('aria-pressed',String(DXV.on));b.innerHTML=DXV.on?'🔊 <span>Voice on</span>':'🔇 <span>Voice off</span>'}
+function dxSay(key,tap){if(!DXV.on||!key||document.hidden)return;const now=Date.now();if(!tap&&now-DXV.last<4000)return;if(tap&&DXV.au&&!DXV.au.paused&&now-DXV.last<900)return;DXV.last=now;
+  try{if(!DXV.au)DXV.au=new Audio();DXV.au.src='/a/dexo/'+key+'.mp3';DXV.au.play().catch(()=>{})}catch(e){}
+  if(DX&&!tap)DX.react(/live|wave-|abuse-live|gems/.test(key)?'wow':'happy')}
+document.addEventListener('click',e=>{if(!e.target.closest('#dxvoice'))return;DXV.on=!DXV.on;try{localStorage.setItem('bd.dexoVoice',DXV.on?'1':'0')}catch(x){}dxPaint();if(DXV.on){DXV.au=DXV.au||new Audio();DXV.last=0;dxSay(pick(['hello1','hello2','hello3']))}else if(DXV.au)DXV.au.pause()});
+dxPaint();
+// Event call-outs while the app is open: once per occurrence
+const DXW=['Rave','Aqua','Jungle','Magical','Void','Summer','Gothic','Heaven'];
+function dxOnce(id,key){if(DXV.said[id])return false;DXV.said[id]=1;dxSay(key);return true}
+function dxTick(){if(!DXV.on||document.hidden)return;const now=Date.now();
+  try{rollT().forEach(r=>{const dt=r.t-now;if(dt<=10*6e4&&dt>8*6e4&&DXW.includes(r.event)){if(dxOnce('roll'+r.at,'roll-'+r.event.toLowerCase())&&/8\s*[×x]\s*Gem/i.test(r.boost||''))setTimeout(()=>{DXV.last=0;dxSay('gems')},4500)}})}catch(e){}
+  try{allWaves().forEach(w=>{const x=waveNext(w,now);if(x&&x.live&&DXW.includes(w.name)){const st=Math.floor(now/18e5);dxOnce('wave'+w.name+st,'wave-'+w.name.toLowerCase())}})}catch(e){}
+  try{D.events.forEach(e=>{if(/admin abuse/i.test(e.title)&&e.next){const t=Date.parse(e.next),dt=t-now;if(dt<=10*6e4&&dt>8*6e4)dxOnce('abs'+e.next,'abuse-soon');if(dt<=0&&dt>-3*6e4)dxOnce('abl'+e.next,'abuse-live')}
+    if(/chill hour/i.test(e.title)&&e.daily){const x=evState(e,now);if(x&&x.st==='live'){dxOnce('chill'+Math.floor(now/36e5),'chill')}}})}catch(e){}
+  try{const n=(D.brainrots||[]).length,seen=+(localStorage.getItem('bd.dexoSeenN')||0);if(seen&&n>seen)dxOnce('newrot'+n,'newrot');localStorage.setItem('bd.dexoSeenN',String(n))}catch(e){}}
+setInterval(dxTick,3e4);
+addEventListener('hashchange',()=>{if((location.hash||'')==='#plan'&&DXV.on&&!DXV.said.hello)setTimeout(()=>{DXV.said.hello=1;dxSay(pick(['hello1','hello2','hello3']))},1200)});
 setInterval(renderPlan,6e4);
 let botInfo=null;async function loadBot(){if(botInfo)return;try{const r=await fetch('/api/discord?bot=1');if(!r.ok)return;botInfo=await r.json();const c=$('#botcard');if(!c||!botInfo.ready||!botInfo.addToServer)return;$('#botsrv').href=botInfo.addToServer;$('#botme').href=botInfo.addToApps;c.hidden=false}catch(e){}}
 addEventListener('hashchange',()=>{if((location.hash||'')==='#plan')loadBot()});if((location.hash||'')==='#plan')setTimeout(loadBot,1500);setTimeout(renderPlan,1500);
@@ -2774,7 +2798,7 @@ trEl(document.body);watch();sel();
 <script>
 /* v6.2 diagnostics shown in the progress (cloud) dialog */
 (function(){function d(){var e=document.getElementById('bkdiag');if(!e)return;var vv=window.visualViewport;var cs=getComputedStyle(document.documentElement);var s=document.getElementById('screen');var r=s?s.getBoundingClientRect():null;
-e.textContent='Build 9.4.1 · view '+innerWidth+'×'+innerHeight+(vv?' · visible '+Math.round(vv.width)+'×'+Math.round(vv.height):'')+' · screen '+screen.width+'×'+screen.height+' · app height '+(cs.getPropertyValue('--appH')||'-').trim()+(r?' · screen area '+Math.round(r.top)+'–'+Math.round(r.bottom):'')+' · Home Screen '+(navigator.standalone===true?'yes':'no')}
+e.textContent='Build 9.5 · view '+innerWidth+'×'+innerHeight+(vv?' · visible '+Math.round(vv.width)+'×'+Math.round(vv.height):'')+' · screen '+screen.width+'×'+screen.height+' · app height '+(cs.getPropertyValue('--appH')||'-').trim()+(r?' · screen area '+Math.round(r.top)+'–'+Math.round(r.bottom):'')+' · Home Screen '+(navigator.standalone===true?'yes':'no')}
 document.addEventListener('click',function(ev){if(ev.target.closest&&ev.target.closest('#syncbtn'))setTimeout(d,50)});})();
 </script>
 <script>
