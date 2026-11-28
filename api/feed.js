@@ -50,6 +50,8 @@ export default async function handler(req, res) {
       if (req.query && req.query.hist && authorized(req)) { res.setHeader('Cache-Control', 'no-store'); return res.status(200).json((redis && (await redis.hgetall('hist:schedule'))) || {}); }
       const doc = (redis && (await redis.get(KEY))) || (await bundled(req));
       res.setHeader('Cache-Control', 'public, s-maxage=60, stale-while-revalidate=300');
+      if (req.query && req.query.sheet) { res.setHeader('Cache-Control', 'no-store'); return res.status(200).json((redis && (await redis.get('sheet:tables'))) || {}); }
+      try { const t = redis && (await redis.get('sheet:tables')); if (t && doc && typeof doc === 'object') doc.tables = t; } catch {}
       return res.status(200).json(doc);
     }
     if (req.method === 'POST') {

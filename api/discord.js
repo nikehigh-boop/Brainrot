@@ -10,6 +10,7 @@ import { isAdmin } from '../lib/admin.js';
 import { scheduleRolls } from '../lib/schedule.js';
 import { sendPersonal, rollPick } from '../lib/push.js';
 import { COMMANDS, CMDV, dex } from '../lib/bot.js';
+import { readSheet } from '../lib/sheet.js';
 
 const API = 'https://discord.com/api/v10';
 export const FEEDS = ['admin-machine', 'info-leaks', 'map-updates', 'brainrot-leaks', 'brainrot-updates', 'lirili-leaks', 'ballerina-events', 'announcements', 'data-sheet', 'general', 'assets'];
@@ -132,6 +133,14 @@ async function sync(origin) {
   const schedule = changed ? await scheduleRolls(live.admin.rolls, origin).catch((e) => ({ error: String(e.message || e) })) : null;
   await redis.set('discord:lastSync', { at: new Date().toISOString(), found: found.length, changed });
   let commands = null; try { commands = await setupCommands(origin); } catch (e) { commands = String(e.message || e); }
+  // STB Hub's leak sheet: odds tables, multipliers, prices. Refreshed every 6 hours (no AI, no images).
+  let sheet = null;
+  try {
+    const cur = await redis.get('sheet:tables');
+    if (!cur || !cur.at || Date.now() - Date.parse(cur.at) > 6 * 36e5) {
+      if (await redis.set('sheet:lock', 1, { nx: true, ex: 900 })) { const t = await readSheet(); await redis.set('sheet:tables', t); sheet = { updated: t.updated, brainrots: t.brainrots.length }; }
+    }
+  } catch (e) { sheet = String(e.message || e).slice(0, 200); }
   try { await dex(); } catch {} // keep the slash commands' Dex cache warm (Discord wants a reply within 3 s)
   // Backup for the daily Vercel cron: queue a Gameflip price refresh through QStash when prices are over a day old.
   try {
@@ -142,7 +151,7 @@ async function sync(origin) {
       await fetch(`${base}/v2/publish/${origin}/api/market?sync=gameflip`, { method: 'POST', headers: { Authorization: `Bearer ${token}`, 'Upstash-Method': 'GET', 'Upstash-Retries': '1' } });
     }
   } catch {}
-  return { ok: true, found: found.length, changed, schedule, mine, commands };
+  return { ok: true, found: found.length, changed, schedule, mine, commands, sheet };
 }
 
 // One-time (per command version) setup of the public slash commands and the interactions endpoint.
