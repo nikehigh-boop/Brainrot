@@ -7,6 +7,7 @@
 import { redis } from '../lib/redis.js';
 import { isAdmin, isStatsKey } from '../lib/admin.js';
 import { geo } from '../lib/geo.js';
+import { runHealth, checkHealth, saveOwner, dropOwner, testOwner } from '../lib/health.js';
 
 const day = (d = new Date()) => new Intl.DateTimeFormat('en-CA', { timeZone: 'America/New_York' }).format(d);
 const hourET = () => +new Intl.DateTimeFormat('en-US', { timeZone: 'America/New_York', hour: 'numeric', hourCycle: 'h23' }).format(new Date());
@@ -42,7 +43,21 @@ async function clerkUsers() {
 export default async function handler(req, res) {
   res.setHeader('Cache-Control', 'no-store');
   if (!redis) return res.status(503).json({ error: 'storage not configured' });
+  const proto = req.headers['x-forwarded-proto'] || 'https';
+  const origin = `${proto}://${req.headers.host}`;
   try {
+    const q = req.query || {};
+    // Daily Vercel cron backup for the health alerts (in case the 10-minute bot sync itself stops).
+    if (q.health && req.method === 'GET') return res.status(200).json(await runHealth(origin));
+    // Owner's phone for health alerts: POST {sub} / DELETE {endpoint}, with the stats key or admin token.
+    if (q.owner) {
+      const auth = req.headers.authorization;
+      if (!isAdmin(auth) && !isStatsKey(auth)) return res.status(401).json({ error: 'unauthorized' });
+      let b = req.body; if (typeof b === 'string') { try { b = JSON.parse(b); } catch { b = {}; } } b = b || {};
+      if (req.method === 'POST') { if (!b.sub || !b.sub.endpoint) return res.status(400).json({ error: 'send {sub}' }); await saveOwner(b.sub); const sent = await testOwner(origin); return res.status(200).json({ ok: true, sent, health: await checkHealth() }); }
+      if (req.method === 'DELETE') { if (b.endpoint) await dropOwner(b.endpoint); return res.status(200).json({ ok: true }); }
+      return res.status(200).json(await checkHealth());
+    }
     if (req.method === 'POST') {
       let b = req.body;
       if (typeof b === 'string') { try { b = JSON.parse(b); } catch { b = {}; } }

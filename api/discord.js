@@ -11,6 +11,7 @@ import { scheduleRolls } from '../lib/schedule.js';
 import { sendPersonal, rollPick } from '../lib/push.js';
 import { COMMANDS, CMDV, dex } from '../lib/bot.js';
 import { readSheet } from '../lib/sheet.js';
+import { runHealth } from '../lib/health.js';
 
 const API = 'https://discord.com/api/v10';
 export const FEEDS = ['admin-machine', 'info-leaks', 'map-updates', 'brainrot-leaks', 'brainrot-updates', 'lirili-leaks', 'ballerina-events', 'announcements', 'data-sheet', 'general', 'assets'];
@@ -192,7 +193,11 @@ export default async function handler(req, res) {
   try {
     if (q.sync) {
       if (!admin && !(await qstashOk(req))) return res.status(401).json({ error: 'unauthorized' });
-      return res.status(200).json(await sync(origin));
+      let out;
+      try { out = await sync(origin); } catch (e) { out = { ok: false, error: String(e.message || e).slice(0, 300) }; }
+      try { if (out.ok === false) await redis.set('discord:lastErr', { at: new Date().toISOString(), msg: out.error || out.reason }); } catch {}
+      try { out.health = await runHealth(origin); } catch (e) { out.health = String(e.message || e).slice(0, 200); }
+      return res.status(out.error ? 500 : 200).json(out);
     }
     if (q.bot) {
       res.setHeader('Cache-Control', 'public, s-maxage=600');

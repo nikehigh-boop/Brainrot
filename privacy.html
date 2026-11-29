@@ -1,0 +1,108 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Brainrot Dex privacy and terms</title>
+<meta name="description" content="What Brainrot Dex stores, why, who helps run it, and how to delete your data.">
+<link rel="icon" type="image/png" href="/favicon-32.png?v=3">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Roboto+Flex:opsz,wdth,wght@8..144,25..151,100..1000&display=swap">
+<style>
+:root{--bg:#0b0c09;--panel:#16180f;--line:#2b2e25;--ink:#e3e4da;--mute:#a7ab9a;--lime:#c5f33c;--red:#ff8a8a}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 "Roboto Flex",system-ui,sans-serif;padding:max(24px,env(safe-area-inset-top)) 16px 48px}
+main{max-width:760px;margin:0 auto}
+a{color:var(--lime)}
+header{display:flex;align-items:center;gap:14px;margin-bottom:8px}
+header img{width:44px;height:44px;border-radius:12px}
+h1{margin:0;font-weight:900;font-stretch:125%;font-size:clamp(26px,6vw,34px);line-height:1.1}
+.sub{color:var(--mute);font-size:14px;margin:0 0 24px}
+h2{font-weight:900;font-stretch:120%;font-size:20px;margin:32px 0 8px}
+section{background:var(--panel);border:1px solid var(--line);border-radius:20px;padding:4px 20px 16px;margin-top:16px}
+ul{padding-left:20px;margin:8px 0}li{margin:6px 0}
+b{color:#fff}
+.btn{display:inline-flex;align-items:center;justify-content:center;min-height:44px;padding:10px 18px;border-radius:999px;border:1px solid var(--line);background:#1e2117;color:var(--ink);font:800 14px "Roboto Flex",sans-serif;cursor:pointer;text-decoration:none}
+.btn.danger{color:var(--red)}
+.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin-top:12px}
+#msg{color:var(--mute);font-size:14px}
+</style>
+<script>window.va=window.va||function(){(window.vaq=window.vaq||[]).push(arguments)};</script><script defer src="/_vercel/insights/script.js"></script>
+</head>
+<body>
+<main>
+<header><img src="/icon-192.png" alt=""><h1>Privacy &amp; terms</h1></header>
+<p class="sub">Brainrot Dex · last updated November 29, 2026 · <a href="/">Back to the app</a></p>
+
+<p>Brainrot Dex is a free, fan-made tracker for Steal the Brainrot on Fortnite Creative. It is not affiliated with, endorsed by or sponsored by Epic Games or Ferins. This page explains in plain words what the app keeps, why, and how to remove it.</p>
+
+<section>
+<h2>Without an account</h2>
+<p>You can use everything without signing in. Your Dex, wishlist, settings and language are saved <b>only in this browser</b> (local storage). Nothing about your collection leaves your device unless you sign in, turn on alerts or report a price.</p>
+<p>To understand how the app is used, each visit is counted anonymously: a random visitor id stored in your browser, the approximate country, region and city worked out from your connection, your language, device type, browser, the site that sent you, and the time of the visit. Your IP address is not stored with these counts. The app also uses Vercel Web Analytics, which counts page views without cookies.</p>
+</section>
+
+<section>
+<h2>With an account</h2>
+<ul>
+<li><b>Sign-in.</b> Accounts are handled by Clerk, using Google, Apple or an email code. The app gets your account id and the email or name on that account so it can show who is signed in. Brainrot Dex never sees your password.</li>
+<li><b>Your saved Dex.</b> Your collection and settings are stored on the app's database so they follow you between devices.</li>
+<li><b>Approximate location.</b> When you sync, the app saves the country, region and city of your connection and the date, so the owner can see roughly where players are.</li>
+</ul>
+<p>Your email is used only to sign you in. It is not sold, shared or used for marketing.</p>
+</section>
+
+<section>
+<h2>Alerts, prices and scans</h2>
+<ul>
+<li><b>Alerts.</b> If you turn on notifications, the app stores your browser's push address, which alerts you picked, your wishlist, the mutations you are hunting and your time zone, so it can send the alerts you asked for. Turning alerts off removes it.</li>
+<li><b>Price reports.</b> A price you report is stored with the brainrot, mutation, price, type and a shortened anonymous id. Your IP address is only used to limit how many reports can be sent per day and is not kept with the report.</li>
+<li><b>Base scans.</b> If you use “Snap your base”, the screenshot is sent to Anthropic's Claude to read the brainrots in it. The image is not stored by Brainrot Dex.</li>
+<li><b>Dexo's voice.</b> Dexo's lines are prerecorded audio files. Nothing you say or do is recorded.</li>
+</ul>
+</section>
+
+<section>
+<h2>Who helps run the app</h2>
+<ul>
+<li><b>Vercel</b> hosts the app and its analytics.</li>
+<li><b>Upstash</b> stores the database (saved Dex, alerts, stats, prices).</li>
+<li><b>Clerk</b> handles accounts, with <b>Google</b> and <b>Apple</b> sign-in.</li>
+<li><b>Upstash QStash</b> runs the scheduled updates. The <b>Discord</b> bot posts game news to servers that add it.</li>
+<li><b>Anthropic</b> reads base screenshots when you use a scan.</li>
+<li>Prices from <b>Gameflip</b> and game data from STB Hub, Fortnite.GG and fan wikis are read publicly. No player data is sent to them.</li>
+</ul>
+</section>
+
+<section>
+<h2>Deleting your data</h2>
+<ul>
+<li><b>Signed in:</b> open the app, tap the sync button, then <b>Delete my account and data</b>. This erases your account, the Dex saved to it, your location entry, alerts on that device and the progress saved in that browser.</li>
+<li><b>Not signed in:</b> use the button below to clear everything Brainrot Dex saved in this browser and turn off its alerts.</li>
+</ul>
+<div class="row"><button class="btn danger" id="wipe">Erase this browser's Brainrot Dex data</button><span id="msg" role="status"></span></div>
+<p class="sub" style="margin:12px 0 0">Anonymous visit counts can't be linked back to you, so there is nothing personal to delete there.</p>
+</section>
+
+<section>
+<h2>Terms</h2>
+<ul>
+<li>Brainrot Dex is provided as is, for fun. Odds, stats, leaks and prices come from community sources and can be wrong or out of date.</li>
+<li>Prices are shown for reference only. Buying or selling Fortnite items or accounts for real money breaks Epic Games' rules and can get accounts banned. The app doesn't sell anything and isn't responsible for trades.</li>
+<li>Steal the Brainrot, Fortnite and their art belong to their owners. Art credits are listed on each brainrot's page.</li>
+<li>Don't abuse the app: no spam price reports, scraping or attempts to break it.</li>
+<li>The app is meant for players old enough to use Fortnite under Epic's own rules. Younger players should have a parent's OK before creating an account.</li>
+</ul>
+</section>
+</main>
+<script>
+document.getElementById('wipe').onclick=async function(){
+  var b=this,m=document.getElementById('msg');
+  if(!b.dataset.arm){b.dataset.arm='1';b.textContent='Tap again to erase';m.textContent='This removes your Dex from this browser. Download a backup in the app first if you want to keep it.';setTimeout(function(){delete b.dataset.arm;b.textContent="Erase this browser's Brainrot Dex data"},8000);return}
+  b.disabled=true;
+  try{var r=navigator.serviceWorker&&await navigator.serviceWorker.getRegistration('/');var s=r&&await r.pushManager.getSubscription();if(s){await fetch('/api/push',{method:'DELETE',headers:{'Content-Type':'application/json'},body:JSON.stringify({endpoint:s.endpoint})}).catch(function(){});await s.unsubscribe()}}catch(e){}
+  try{Object.keys(localStorage).filter(function(k){return k.indexOf('bd.')===0}).forEach(function(k){localStorage.removeItem(k)})}catch(e){}
+  b.textContent='Erased';m.textContent='Done. This browser no longer has any Brainrot Dex data.';
+};
+</script>
+</body>
+</html>

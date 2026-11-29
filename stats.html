@@ -82,6 +82,12 @@ h2{margin:8px 0 0;font-weight:900;font-stretch:120%;font-size:22px}
       <table><thead><tr><th>Day</th><th class="n">Visitors</th><th class="n">Views</th><th class="n">iPhone</th><th class="n">Android</th><th class="n">Desktop</th></tr></thead><tbody id="rows"></tbody></table>
     </div>
   </section>
+  <section id="health" class="chart">
+    <h2 style="margin:0">App health</h2>
+    <p class="sub" style="margin:6px 0 12px">Checks every 10 minutes that the bot sync, STB Hub sheet, Gameflip prices, news task and Admin Machine roll feed are still running. Turn on alerts to get a push on this phone when something breaks (at most once every 12 hours per problem). Uses the stats key above. On iPhone, open this page from a Home Screen shortcut for alerts to work.</p>
+    <ul class="list" id="hlist" style="margin:0 0 12px"></ul>
+    <div class="row"><button type="button" id="hon">Alert this phone</button><button type="button" class="ghost" id="hoff" hidden>Stop alerts here</button><button type="button" class="ghost" id="hchk">Check now</button><span class="sub" id="hst" role="status"></span></div>
+  </section>
   <section id="clips" class="chart">
     <h2 style="margin:0">Animated cards <span class="sub">made with Runway</span></h2>
     <p class="sub" style="margin:6px 0 12px">Turns a brainrot's real art into a 5-second loop (Gen-4 Turbo, square) that plays on its Dex page. Each clip uses Runway credits. Uses the stats key above.</p>
@@ -130,6 +136,27 @@ function renderDemo(d){var m=d.demo||{};
   var h=m.hour||{},hv=[];for(var i=0;i<24;i++)hv.push(+(h[i]||0));var hm=Math.max(1,Math.max.apply(null,hv));
   document.getElementById('hrs').innerHTML=hv.map(function(v,i){return '<div class="bar" title="'+(i%12||12)+(i<12?' am':' pm')+': '+v+'"><i style="height:'+(v/hm*100)+'%"></i><small>'+(i%6?'':(i%12||12)+(i<12?'a':'p'))+'</small></div>'}).join('')}
 f.addEventListener('submit',function(ev){ev.preventDefault();load()});if(k.value)load();
+
+// Health alerts to the owner's phone
+(function(){var st=document.getElementById('hst'),can='serviceWorker' in navigator&&'PushManager' in window&&'Notification' in window;
+  function hdr(){return {Authorization:'Bearer '+k.value.trim(),'Content-Type':'application/json'}}
+  function show(h){var L=document.getElementById('hlist');if(!h||!h.issues){L.innerHTML='';return}
+    L.innerHTML=h.issues.length?h.issues.map(function(i){return '<li><span style="color:#ff8a8a;white-space:normal">'+esc(i.msg)+'</span></li>'}).join(''):'<li><span style="color:var(--lime)">Everything is running.</span></li>'}
+  function b64(s){var p='='.repeat((4-s.length%4)%4),r=atob((s+p).replace(/-/g,'+').replace(/_/g,'/'));return Uint8Array.from(r.split('').map(function(c){return c.charCodeAt(0)}))}
+  async function reg(){var r=await navigator.serviceWorker.register('/sw.js');await navigator.serviceWorker.ready;return r}
+  async function paint(){if(!can){document.getElementById('hon').hidden=true;return}try{var r=await navigator.serviceWorker.getRegistration('/'),s=r&&await r.pushManager.getSubscription();var on=!!s&&localStorage.getItem('bd.ownerAlerts')==='1';document.getElementById('hoff').hidden=!on;document.getElementById('hon').textContent=on?'Send a test alert':'Alert this phone'}catch(e){}}
+  async function check(){if(!k.value.trim()){st.textContent='Enter the stats key first.';return}
+    try{var r=await fetch('/api/stats?owner=1',{headers:hdr(),cache:'no-store'}),j=await r.json();if(!r.ok)throw new Error(j.error||('Error '+r.status));show(j);st.textContent='Checked '+new Date(j.at).toLocaleTimeString([], {hour:'numeric',minute:'2-digit'})+'.'}catch(e){st.textContent=e.message}}
+  document.getElementById('hchk').onclick=check;
+  document.getElementById('hon').onclick=async function(){if(!k.value.trim()){st.textContent='Enter the stats key first.';return}var b=this;b.disabled=true;st.textContent='';
+    try{var perm=await Notification.requestPermission();if(perm!=='granted')throw new Error('Notifications are blocked for this site. Allow them in settings, then try again.');
+      var r=await reg(),c=await fetch('/api/config',{cache:'no-store'}).then(function(x){return x.json()});if(!c.vapidKey)throw new Error('Push isn’t set up on the server.');
+      var s=await r.pushManager.getSubscription();if(!s)s=await r.pushManager.subscribe({userVisibleOnly:true,applicationServerKey:b64(c.vapidKey)});
+      var x=await fetch('/api/stats?owner=1',{method:'POST',headers:hdr(),body:JSON.stringify({sub:s.toJSON()})}),j=await x.json();if(!x.ok)throw new Error(j.error||('Error '+x.status));
+      try{localStorage.setItem('bd.ownerAlerts','1')}catch(e){}show(j.health);st.textContent=j.sent?'On. A test alert is on its way.':'Saved, but the test alert didn’t send.'}
+    catch(e){st.textContent=e.message}b.disabled=false;paint()};
+  document.getElementById('hoff').onclick=async function(){try{var r=await navigator.serviceWorker.getRegistration('/'),s=r&&await r.pushManager.getSubscription();if(s)await fetch('/api/stats?owner=1',{method:'DELETE',headers:hdr(),body:JSON.stringify({endpoint:s.endpoint})});localStorage.removeItem('bd.ownerAlerts')}catch(e){}st.textContent='Health alerts are off on this device.';paint()};
+  paint();if(k.value)check()})();
 
 // Animated cards (Runway)
 (function(){var st=document.getElementById('cst'),tm=null;

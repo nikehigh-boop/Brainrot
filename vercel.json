@@ -27,12 +27,20 @@
     {
       "source": "/overlay",
       "destination": "/overlay.html"
+    },
+    {
+      "source": "/privacy",
+      "destination": "/privacy.html"
     }
   ],
   "crons": [
     {
       "path": "/api/market?sync=gameflip",
       "schedule": "17 10 * * *"
+    },
+    {
+      "path": "/api/stats?health=1",
+      "schedule": "41 14 * * *"
     }
   ],
   "functions": {

@@ -29,7 +29,8 @@
 .lrow[data-mx][aria-pressed="true"]{background:color-mix(in srgb,var(--c) 22%,transparent);outline:1px solid color-mix(in srgb,var(--c) 55%,transparent)}
 .mxhint{font-size:12px;color:var(--sub,#a7ab9a);margin:-2px 0 6px}
 @media (max-width:720px){.sheet .hero .mx{width:min(200px,60%)}}
-</style></head><body>
+</style><script>window.va=window.va||function(){(window.vaq=window.vaq||[]).push(arguments)};</script><script defer src="/_vercel/insights/script.js"></script>
+</head><body>
 
 <meta name="claude:viewport-fit-sides" content="cover">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -1565,7 +1566,7 @@ details.rs-more{margin-top:14px}details.rs-more summary{cursor:pointer;font-weig
 </main>
 
 <footer class="wrap"><label class="langrow" style="margin-bottom:12px">Language <select class="langsel" aria-label="Language"><option value="auto">Auto</option><option value="en">English</option><option value="es">Español</option><option value="pt">Português</option></select></label>
-  <p><b style="color:var(--mute)">Brainrot Dex</b> is a fan-made tracker for Steal the Brainrot by Ferins on Fortnite Creative. Not affiliated with Epic Games or Ferins.</p>
+  <p><b style="color:var(--mute)">Brainrot Dex</b> is a fan-made tracker for Steal the Brainrot by Ferins on Fortnite Creative. Not affiliated with Epic Games or Ferins. <a href="/privacy" style="color:inherit">Privacy &amp; terms</a>.</p>
   <p>Stats, odds, rebirths, sprites and leaks come from the STB Hub datamine (discord.gg/stbhub, by Adamo and BF8). Fortnite art comes from STB Hub's icon sheets, Fortnite JP News (brainrot.fnjpnews.com) in-game renders, BF8's in-game previews and the Steal the Brainrot Wiki. Each brainrot's page says where its art comes from. Wiki content is used under CC BY-SA. Player counts from Fortnite.GG. Prices marked "est." are derived from the rarity's usual price-to-income ratio.</p>
 </footer>
 
@@ -1681,7 +1682,7 @@ B.forEach(index);VB.forEach(b=>{if(!BY[norm(b.name)])index(b)});
 const link=n=>{const b=BY[norm(n)];return b?`<button class="lnk" data-open="${esc(b.name)}">${esc(n)}</button>`:esc(n)};
 const num=b=>b.vault?b.no:'#'+String(b.no).padStart(3,'0');
 const isPool=b=>!b.vault&&!b.flags.includes('datamined');
-const mutBy=Object.fromEntries(D.mutations.map(m=>[m.name,m]));if(mutBy.Bee&&!mutBy.Honey)Object.defineProperty(mutBy,'Honey',{value:mutBy.Bee,enumerable:false});
+const mutBy=Object.fromEntries(D.mutations.map(m=>[m.name,m]));if(mutBy.Bee&&!mutBy.Honey)Object.defineProperty(mutBy,'Honey',{value:mutBy.Bee,enumerable:false,configurable:true});
 const traitBy=Object.fromEntries(D.traits.map(t=>[t.name,t]));
 const TI=D.timg;
 
@@ -2378,11 +2379,19 @@ function bkOpen(keep){const n=S.inv.length,m=new Set(S.inv.map(e=>e.m)).size;
   $('#bkcount').innerHTML=`<dt>Indexed copies</dt><dd>${n}</dd><dt>Mutations started</dt><dd>${m}</dd><dt>Codes marked used</dt><dd>${used.size}</dd>`;
   if(keep===true)return;$('#bkmsg').textContent='';$('#bktext').value='';$('#bkimp').disabled=true;bk.showModal()}
 
+/* Forget this device: push subscription + local data */
+async function bdForget(){try{const r=navigator.serviceWorker&&await navigator.serviceWorker.getRegistration();const sub=r&&await r.pushManager.getSubscription();if(sub){await fetch('/api/push',{method:'DELETE',headers:{'Content-Type':'application/json'},body:JSON.stringify({endpoint:sub.endpoint})}).catch(()=>{});await sub.unsubscribe()}}catch(e){}
+  try{Object.keys(localStorage).filter(k=>k.startsWith('bd.')).forEach(k=>localStorage.removeItem(k))}catch(e){}}
 /* Account (Clerk: Google, Apple, email) */
 function renderAcct(){const el=$('#acct');if(!el)return;if(!SB){el.hidden=true;return}el.hidden=false;
   if(USER){const who=(USER.primaryEmailAddress&&USER.primaryEmailAddress.emailAddress)||USER.fullName||USER.username||'your account';
-    el.innerHTML=`<div class="eyebrow" style="margin-bottom:8px">Account</div><div class="row" style="justify-content:space-between"><span>Signed in as <b>${esc(who)}</b></span><button class="btn" id="acout">Sign out</button></div>`;
-    $('#acout').onclick=async()=>{try{await SB.signOut()}catch(e){}toast('Signed out. Your progress stays in this browser.')};return}
+    el.innerHTML=`<div class="eyebrow" style="margin-bottom:8px">Account</div><div class="row" style="justify-content:space-between"><span>Signed in as <b>${esc(who)}</b></span><button class="btn" id="acout">Sign out</button></div><div class="row" style="justify-content:space-between;margin-top:10px"><a class="sub" href="/privacy" style="color:var(--mute)">Privacy &amp; terms</a><button class="btn" id="acdel" style="color:#ff8a8a">Delete my account and data</button></div><p class="sub" id="acdelmsg" style="margin:6px 0 0" hidden></p>`;
+    $('#acout').onclick=async()=>{try{await SB.signOut()}catch(e){}toast('Signed out. Your progress stays in this browser.')};
+    let arm=0;$('#acdel').onclick=async e=>{const b=e.currentTarget,m=$('#acdelmsg');
+      if(!arm){arm=setTimeout(()=>{arm=0;b.textContent='Delete my account and data';m.hidden=true},8000);b.textContent='Tap again to delete for good';m.hidden=false;m.textContent='This erases your account, the Dex saved to it, the progress in this browser and alerts on this device. It can’t be undone. Download a backup first if you might want it.';return}
+      clearTimeout(arm);b.disabled=true;b.textContent='Deleting…';
+      try{REF=null;clearTimeout(pushT);await api('DELETE');await bdForget();try{await SB.signOut()}catch(e){}toast('Your account and data are deleted');setTimeout(()=>location.reload(),1200)}
+      catch(err){b.disabled=false;arm=0;b.textContent='Delete my account and data';m.hidden=false;m.textContent='Couldn’t delete right now. Check your connection and try again.'}};return}
   el.innerHTML=`<div class="eyebrow" style="margin-bottom:8px">Sign in to sync</div><div class="row"><button class="btn primary" id="acin">Sign in or create account</button></div><p class="sub" style="margin:8px 0 0">Google, Apple or email. Free.</p>`;
   $('#acin').onclick=()=>{bk.close();SB.openSignIn({})}}
 $('#syncbtn').onclick=()=>bkOpen();$('#bkx').onclick=()=>bk.close();bk.addEventListener('click',e=>{if(e.target===bk)bk.close()});
@@ -2401,7 +2410,7 @@ $('#bkimp').onclick=()=>{if(!pending)return;S=pending;used=new Set(S.used);pendi
 /* Live data from the page's database (written by the weekly refresh) */
 function applyTables(t){if(!t||typeof t!=='object'||!t.admin)return;
   try{if(t.admin&&Array.isArray(t.admin.brainrots)&&t.admin.brainrots.length)D.admin=t.admin;if(Array.isArray(t.wheel)&&t.wheel.length)D.wheel=t.wheel;if(Array.isArray(t.guaranteed)&&t.guaranteed.length)D.guaranteed=t.guaranteed;if(t.guaranteedNote)D.guaranteedNote=t.guaranteedNote;if(Array.isArray(t.mutRates)&&t.mutRates.length)D.mutRates=t.mutRates;
-    if(t.mult&&typeof t.mult==='object'){Object.entries(t.mult).forEach(([n,v])=>{if(typeof v!=='number'||!(v>0))return;const m=mutBy[n];if(m)m.m=v;else if(n==='Bee'){const nb={name:'Bee',m:v,src:'Honey event, Bee waves and the Bee Base wheel prize',c:'linear-gradient(135deg,#ffd23f,#f59e0b)',base:null};D.mutations.push(nb);mutBy.Bee=nb}})}
+    if(t.mult&&typeof t.mult==='object'){Object.entries(t.mult).forEach(([n,v])=>{if(typeof v!=='number'||!(v>0))return;const m=mutBy[n];if(m)m.m=v;else if(n==='Bee'){const nb={name:'Bee',m:v,src:'Honey event, Bee waves and the Bee Base wheel prize',c:'linear-gradient(135deg,#ffd23f,#f59e0b)',base:null};D.mutations.push(nb);mutBy.Bee=nb;if(!mutBy.Honey)Object.defineProperty(mutBy,'Honey',{value:nb,enumerable:false,configurable:true})}})}
     if(t.traitRates)D.traits.forEach(x=>{const v=t.traitRates[x.name];if(typeof v==='number')x.rate=v});
     if(Array.isArray(t.brainrots))t.brainrots.forEach(x=>{const b=x&&BY[norm(x.name)];if(!b)return;if(typeof x.income==='number'&&x.income>0)b.income=x.income;if(typeof x.cost==='number'&&x.cost>0)b.cost=x.cost;if(x.r&&D.rarities.some(r=>r.id===x.r))b.r=x.r});
     D.sheetAt=t.updated||'';
@@ -2577,7 +2586,7 @@ function tickLive(){const now=Date.now();if(now>=renderLive.nx||(renderBoard.nex
   let cfgKey=null,reg=null;
   const KEY='bd.alerts';
   const prefs=()=>Object.fromEntries($$('#alopts input').map(i=>[i.dataset.t,i.checked]));
-  const muts=()=>{const sv=store.get(KEY,null);if(sv&&Array.isArray(sv.muts))return sv.muts;try{const P=missingBy(),R=new Set((LV&&LV.admin&&LV.admin.rolls||[]).map(r=>r.event));if(P.owned&&R.size)return Object.entries(P.miss).filter(([k])=>R.has(k)).sort((a,b)=>b[1]-a[1]).slice(0,3).map(x=>x[0])}catch(e){}return []};
+  const muts=()=>{const sv=store.get(KEY,null);if(sv&&Array.isArray(sv.muts))return sv.muts;try{const P=missingBy(),R=new Set((LV&&LV.admin&&LV.admin.rolls||[]).map(r=>mutBy[r.event]?mutBy[r.event].name:r.event));if(P.owned&&R.size)return Object.entries(P.miss).filter(([k])=>R.has(k)).sort((a,b)=>b[1]-a[1]).slice(0,3).map(x=>x[0])}catch(e){}return []};
   let MUTS=muts();
   const me=()=>{let tz='UTC';try{tz=Intl.DateTimeFormat().resolvedOptions().timeZone||'UTC'}catch(e){}return {wish:(S.want||[]).slice(0,60),muts:MUTS,tz}};
   const paintMuts=()=>{const el=$('#almuts');if(!el)return;el.innerHTML='<span class="lbl">Mutations you are hunting:</span>'+D.mutations.filter(m=>m.name!=='Default').map(m=>`<button type="button" data-mu="${esc(m.name)}" aria-pressed="${MUTS.includes(m.name)}" style="--sw:${m.c}"><i></i>${esc(m.name)}</button>`).join('')};
@@ -2628,8 +2637,8 @@ function planMoments(now){const end=now+24*36e5,M=[],P=missingBy(),pers=mn=>P.ow
     (w.slots||[]).forEach(hm=>{const [h,mi]=hm.split(':').map(Number);for(let k=-1;k<=2;k++){const t=Date.UTC(d.getUTCFullYear(),d.getUTCMonth(),d.getUTCDate()+k,h,mi);if(t+WAVE_NOW>now&&t<end)ts.add(t)}});
     const n=w.next?Date.parse(w.next):NaN;if(!isNaN(n)&&n+WAVE_NOW>now&&n<end&&![...ts].some(x=>Math.abs(x-n)<6e4))ts.add(n);
     ts.forEach(t=>M.push({t,end:t+WAVE_NOW,kind:'wave',icon:w.icon||'•',c:m.c,title:`${w.name} wave`,sub:`×${m.m} ${w.mut} mutation`,mut:w.mut,score:m.m+pers(w.mut),why:[`×${m.m} mutation`].concat(P.owned&&P.miss[w.mut]?[`${P.miss[w.mut]} of yours lack ${w.mut}`]:[])}))});
-  rollT().filter(r=>r.t+30*6e4>now&&r.t<end).forEach(r=>{const mn=mutBy[r.event]?r.event:null,m=mn?mutBy[mn]:null,bs=boostScore(r.boost),tr=(r.traits||[]).length,ov=wavesAt(r.t+60e3).map(x=>mutBy[x]?mutBy[x].m:0).reduce((a,b)=>Math.max(a,b),0);
-    const why=[];if(m)why.push(`${r.event} ×${m.m}`);if(r.boost)why.push(r.boost);if(tr)why.push(`${tr} trait${tr>1?'s':''}`);if(ov)why.push(`wave ×${ov} overlaps`);if(mn&&P.owned&&P.miss[mn])why.push(`${P.miss[mn]} of yours lack ${mn}`);
+  rollT().filter(r=>r.t+30*6e4>now&&r.t<end).forEach(r=>{const mn=mutBy[r.event]?mutBy[r.event].name:null,m=mn?mutBy[mn]:null,bs=boostScore(r.boost),tr=(r.traits||[]).length,ov=wavesAt(r.t+60e3).map(x=>mutBy[x]?mutBy[x].m:0).reduce((a,b)=>Math.max(a,b),0);
+    const why=[];if(m)why.push(`${r.event}${mn!==r.event?' ('+mn+')':''} ×${m.m}`);if(r.boost)why.push(r.boost);if(tr)why.push(`${tr} trait${tr>1?'s':''}`);if(ov)why.push(`wave ×${ov} overlaps`);if(mn&&P.owned&&P.miss[mn])why.push(`${P.miss[mn]} of yours lack ${mn}`);
     M.push({t:r.t,end:r.t+30*6e4,kind:'roll',icon:'🎰',c:m?m.c:'#c5f33c',title:`Admin Machine: ${r.event||'?'}`,sub:[r.boost,tr?(r.traits||[]).join(', '):''].filter(Boolean).join(' · '),score:(m?m.m:4)+bs*2+tr*.8+ov*.3+(mn?pers(mn):0)+4,why,hot:bs>=5})});
   D.events.forEach(e=>{if(e.waves&&e.waves.length)return;const x=evState(e,now);if(/admin abuse/i.test(e.title)){let t=x&&x.st==='live'?now:x&&x.until&&x.st!=='ended'?x.until:NaN,est=false;if(isNaN(t)){const d=new Date(now);for(let k=0;k<=2&&isNaN(t);k++){const c=Date.UTC(d.getUTCFullYear(),d.getUTCMonth(),d.getUTCDate()+k,13,20),wd=new Date(c).getUTCDay();if((wd===6||wd===0)&&c+60*6e4>now)t=c,est=true}}if(!isNaN(t)&&t<end)M.push({t,end:t+60*6e4,kind:'abuse',icon:'😈',c:'#ff5fa2',title:'Admin Abuse show',sub:est?'Usual weekend time (≈), not announced yet':'Biggest spawns of the week',score:99,why:['Rare spawns','Event stacking'],hot:true})}
     else if(e.daily&&e.daily.length&&e.dur){const d=new Date(now);e.daily.forEach(hm=>{const [h,mi]=hm.split(':').map(Number);for(let k=0;k<=1;k++){const t=Date.UTC(d.getUTCFullYear(),d.getUTCMonth(),d.getUTCDate()+k,h,mi);if(t+e.dur*6e4>now&&t<end)M.push({t,end:t+e.dur*6e4,kind:'daily',icon:'🧊',c:'#8fe9ff',title:e.title,sub:e.when||'',score:1.5,why:[`${e.dur} min`]})}})}});
@@ -2720,11 +2729,11 @@ function dxSay(key,tap){if(!DXV.on||!key||document.hidden)return;const now=Date.
 document.addEventListener('click',e=>{if(!e.target.closest('#dxvoice'))return;DXV.on=!DXV.on;try{localStorage.setItem('bd.dexoVoice',DXV.on?'1':'0')}catch(x){}dxPaint();if(DXV.on){DXV.au=DXV.au||new Audio();DXV.last=0;dxSay(pick(['hello1','hello2','hello3']))}else if(DXV.au)DXV.au.pause()});
 dxPaint();
 // Event call-outs while the app is open: once per occurrence
-const DXW=['Rave','Aqua','Jungle','Magical','Void','Summer','Gothic','Heaven'];
+const DXW=['Rave','Aqua','Jungle','Magical','Void','Summer','Gothic','Heaven','Honey','Bee','Neon','Dreamy'];
 function dxOnce(id,key){if(DXV.said[id])return false;DXV.said[id]=1;dxSay(key);return true}
 function dxTick(){if(!DXV.on||document.hidden)return;const now=Date.now();
-  try{rollT().forEach(r=>{const dt=r.t-now;if(dt<=10*6e4&&dt>8*6e4&&DXW.includes(r.event)){if(dxOnce('roll'+r.at,'roll-'+r.event.toLowerCase())&&/8\s*[×x]\s*Gem/i.test(r.boost||''))setTimeout(()=>{DXV.last=0;dxSay('gems')},4500)}})}catch(e){}
-  try{allWaves().forEach(w=>{const x=waveNext(w,now);if(x&&x.live&&DXW.includes(w.name)){const st=Math.floor(now/18e5);dxOnce('wave'+w.name+st,'wave-'+w.name.toLowerCase())}})}catch(e){}
+  try{rollT().forEach(r=>{const dt=r.t-now;if(dt<=10*6e4&&dt>8*6e4&&DXW.includes(r.event)){if(dxOnce('roll'+r.at,'roll-'+(r.event==='Bee'?'honey':r.event.toLowerCase()))&&/8\s*[×x]\s*Gem/i.test(r.boost||''))setTimeout(()=>{DXV.last=0;dxSay('gems')},4500)}})}catch(e){}
+  try{allWaves().forEach(w=>{const x=waveNext(w,now);if(x&&x.live&&DXW.includes(w.name)){const st=Math.floor(now/18e5);dxOnce('wave'+w.name+st,'wave-'+(w.name==='Honey'?'bee':w.name.toLowerCase()))}})}catch(e){}
   try{D.events.forEach(e=>{if(/admin abuse/i.test(e.title)&&e.next){const t=Date.parse(e.next),dt=t-now;if(dt<=10*6e4&&dt>8*6e4)dxOnce('abs'+e.next,'abuse-soon');if(dt<=0&&dt>-3*6e4)dxOnce('abl'+e.next,'abuse-live')}
     if(/chill hour/i.test(e.title)&&e.daily){const x=evState(e,now);if(x&&x.st==='live'){dxOnce('chill'+Math.floor(now/36e5),'chill')}}})}catch(e){}
   try{const n=(D.brainrots||[]).length,seen=+(localStorage.getItem('bd.dexoSeenN')||0);if(seen&&n>seen)dxOnce('newrot'+n,'newrot');localStorage.setItem('bd.dexoSeenN',String(n))}catch(e){}}
@@ -2805,7 +2814,7 @@ trEl(document.body);watch();sel();
 <script>
 /* v6.2 diagnostics shown in the progress (cloud) dialog */
 (function(){function d(){var e=document.getElementById('bkdiag');if(!e)return;var vv=window.visualViewport;var cs=getComputedStyle(document.documentElement);var s=document.getElementById('screen');var r=s?s.getBoundingClientRect():null;
-e.textContent='Build 9.6 · view '+innerWidth+'×'+innerHeight+(vv?' · visible '+Math.round(vv.width)+'×'+Math.round(vv.height):'')+' · screen '+screen.width+'×'+screen.height+' · app height '+(cs.getPropertyValue('--appH')||'-').trim()+(r?' · screen area '+Math.round(r.top)+'–'+Math.round(r.bottom):'')+' · Home Screen '+(navigator.standalone===true?'yes':'no')}
+e.textContent='Build 9.7 · view '+innerWidth+'×'+innerHeight+(vv?' · visible '+Math.round(vv.width)+'×'+Math.round(vv.height):'')+' · screen '+screen.width+'×'+screen.height+' · app height '+(cs.getPropertyValue('--appH')||'-').trim()+(r?' · screen area '+Math.round(r.top)+'–'+Math.round(r.bottom):'')+' · Home Screen '+(navigator.standalone===true?'yes':'no')}
 document.addEventListener('click',function(ev){if(ev.target.closest&&ev.target.closest('#syncbtn'))setTimeout(d,50)});})();
 </script>
 <script>
