@@ -62,6 +62,7 @@ export default async function handler(req, res) {
       const prev = (await redis.get(KEY)) || (await bundled(req));
       const doc = { ...prev, ...body };
       if ((body.live || body.events) && !body.liveAt) doc.liveAt = new Date().toISOString(); // when live times were last refreshed
+      doc.postedAt = new Date().toISOString(); // any admin post (the health check uses it to spot a stopped news task)
       await redis.set(KEY, doc);
       // Keep every Admin Machine roll and wave time ever posted, to look for a repeating schedule.
       try {
